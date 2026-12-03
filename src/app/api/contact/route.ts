@@ -2,7 +2,7 @@ import { Resend } from "resend";
 
 export async function POST(request: Request) {
   try {
-    const { name, email, company, message } = await request.json();
+    const { name, email, company, message, type } = await request.json();
 
     if (!name || !email || !message) {
       return Response.json(
@@ -39,6 +39,7 @@ export async function POST(request: Request) {
         <p><strong>Name:</strong> ${escapeHtml(name)}</p>
         <p><strong>Email:</strong> ${escapeHtml(email)}</p>
         <p><strong>Company:</strong> ${escapeHtml(company || "N/A")}</p>
+        ${typeof type === "string" && type ? `<p><strong>Looking for:</strong> ${escapeHtml(type)}</p>` : ""}
         <hr />
         <p><strong>Message:</strong></p>
         <p>${escapeHtml(message)}</p>

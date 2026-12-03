@@ -7,9 +7,9 @@ export const CALENDLY_URL =
 export const CONTACT_EMAIL = "francisco.r@outboundos.net";
 
 export const NAV_LINKS = [
-  { label: "The Workforce", href: "#workforce" },
-  { label: "How it works", href: "#how-it-works" },
-  { label: "Why OutboundOS", href: "#why" },
-  { label: "Pricing", href: "#pricing" },
-  { label: "Contact", href: "#contact" },
+  { label: "Services", href: "#services", code: "S-100" },
+  { label: "AI Workforce", href: "#workforce", code: "P-200" },
+  { label: "Process", href: "#process", code: "R-300" },
+  { label: "Pricing", href: "#engagements", code: "E-400" },
+  { label: "FAQ", href: "#faq", code: "Q-600" },
 ] as const;

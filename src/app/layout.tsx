@@ -1,30 +1,37 @@
-import type { Metadata, Viewport } from "next";
-import { Figtree, Newsreader } from "next/font/google";
+import type { Metadata } from "next";
+import { Archivo, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const figtree = Figtree({
+// Archivo's width axis carries the expanded title-block caps used across the design.
+const archivo = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
-  variable: "--font-figtree",
+  axes: ["wdth"],
+  display: "swap",
 });
 
-const newsreader = Newsreader({
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
   subsets: ["latin"],
-  variable: "--font-newsreader",
+  weight: ["400", "500", "600"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "OutboundOS — The citation comes with the answer",
+  title: "OutboundOS — Software, drawn up and built",
   description:
-    "A citation-backed document assistant for mid-market law firms. On a real deployment, a client benchmark went from 5 of 14 correct to 14 of 14. A $200 accuracy audit is credited toward the build.",
-  icons: {
-    icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
-    apple: [{ url: "/favicon.svg" }],
-  },
+    "OutboundOS designs, builds and runs custom software and AI systems for service businesses.",
 };
 
-export const viewport: Viewport = {
-  themeColor: "#050506",
-};
+// Runs before first paint so the saved (or system) theme never flashes, and turns on the
+// animation start states in globals.css (`.js`). StudioMotion removes `js` again if it fails.
+const THEME_INIT = `(function () {
+  var t = null;
+  try { t = localStorage.getItem("oos-theme"); } catch (e) {}
+  if (t !== "light" && t !== "dark") t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", t);
+  document.documentElement.classList.add("js");
+})();`;
 
 export default function RootLayout({
   children,
@@ -32,7 +39,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${figtree.variable} ${newsreader.variable}`}>
+    <html
+      lang="en"
+      data-theme="light"
+      className={`${archivo.variable} ${jetbrainsMono.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
+      </head>
       <body>{children}</body>
     </html>
   );
