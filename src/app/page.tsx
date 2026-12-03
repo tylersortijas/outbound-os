@@ -1,35 +1,35 @@
-"use client";
-
-import Box from "@mui/material/Box";
-import { useTheme } from "@mui/material/styles";
-import { Curve, bandGradient } from "@/components/primitives";
-import { Hero } from "@/components/sections/hero";
-import { Workforce } from "@/components/sections/workforce";
-import { BusinessBrain } from "@/components/sections/business-brain";
-import { Results } from "@/components/sections/results";
-import { Trust } from "@/components/sections/trust";
-import { Pricing } from "@/components/sections/pricing";
-import { Contact } from "@/components/sections/contact";
-import { Cta } from "@/components/sections/cta";
+import { Contact } from "@/components/studio/contact";
+import { Engagements } from "@/components/studio/engagements";
+import { Faq } from "@/components/studio/faq";
+import { SiteFooter } from "@/components/studio/footer";
+import { Hero } from "@/components/studio/hero";
+import { Nav } from "@/components/studio/nav";
+import { Notes } from "@/components/studio/notes";
+import { Parts } from "@/components/studio/parts";
+import { Process } from "@/components/studio/process";
+import { Services } from "@/components/studio/services";
+import { Sprite } from "@/components/studio/sprite";
+import { StudioMotion } from "@/components/studio/studio-motion";
+import { Workforce } from "@/components/studio/workforce";
 
 export default function Home() {
-  const theme = useTheme();
   return (
     <>
-      <Hero />
-      <Workforce />
-      <Box sx={{ backgroundImage: bandGradient(theme.palette.alternate.main) }}>
-        <BusinessBrain />
-        <Results />
-        <Trust />
-        <Curve />
-      </Box>
-      <Pricing />
-      <Box sx={{ backgroundImage: bandGradient(theme.palette.alternate.main) }}>
+      <Sprite />
+      <Nav />
+      <main id="main">
+        <Hero />
+        <Parts />
+        <Services />
+        <Workforce />
+        <Process />
+        <Engagements />
+        <Notes />
+        <Faq />
         <Contact />
-        <Curve />
-      </Box>
-      <Cta />
+      </main>
+      <SiteFooter />
+      <StudioMotion />
     </>
   );
 }

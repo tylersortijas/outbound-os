@@ -27,16 +27,20 @@ today's audience.
 
 ## Product Purpose
 
-OutboundOS is a **managed AI Workforce** for home-service businesses: a team of specialized
-AI employees (receptionist, follow-up specialist, review manager, and more over time) that
-act on the business's real context through a shared **Business Brain**, under human
-oversight. Owners *hire* the workforce; they never log in to configure software.
+OutboundOS is a **software studio for service businesses** (positioning set 2026-12-02): it
+designs, builds and runs custom software and AI systems for owners who are not software
+companies, home services first. Its **flagship product is the managed AI Workforce** for
+home-service businesses: a team of specialized AI employees (receptionist, follow-up
+specialist, review manager, and more over time) that act on the business's real context
+through a shared **Business Brain**, under human oversight. Owners *hire* the workforce;
+they never log in to configure software.
 
 The website's single job is to convert a skeptical, time-starved owner into a booked
-30-minute demo (via Calendly: https://calendly.com/francisco-r-outboundos/30min). It does
-that by making one thing believable above all else: **this is AI you can actually trust to
-run your front office** — because it knows your business, and every decision it makes is
-logged and reversible.
+30-minute call (via Calendly: https://calendly.com/francisco-r-outboundos/30min) or a
+project note through the contact form. It does that by making one thing believable above
+all else: **this studio builds systems you can actually trust to run your business**,
+shown as drawn systems (the AI Receptionist architecture) — because they know your
+business, and every decision they make is logged and reversible.
 
 Success = qualified demo bookings from established shops. The site sells **outcomes**
 (recovered revenue, reclaimed time, lower labor cost), not "AI." It is explicitly **not** a
@@ -54,8 +58,9 @@ tech-bro.
 
 ## Anti-references
 
-- **Generic blue SaaS template** — the site's own previous look; the default AI-automation
-  aesthetic. The thing we are escaping.
+- **Generic blue SaaS template** — the default AI-automation aesthetic, and the
+  theFront-based look this site had before the studio redesign. The thing we are escaping.
+- **Dark-agency bento grid** — glow cards, icon tiles and shadows as decoration.
 - **Hype-y marketing agency** — gradients everywhere, "CRUSH your revenue," inflated claims.
 - **Cartoonish AI chatbot** — robot mascots, playful speech bubbles, toy-like.
 - **GoHighLevel-clone dashboard** — busy, generic agency-tool aesthetics.

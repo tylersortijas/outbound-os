@@ -1,0 +1,1346 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OutboundOS — Software, drawn up and built</title>
+<meta name="description" content="OutboundOS designs, builds and runs custom software and AI systems for service businesses.">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("oos-theme"); } catch (e) {}
+    if (!t) t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t);
+    document.documentElement.classList.add("js");
+  })();
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%238ed4f6'/%3E%3Cg fill='none' stroke='%2306131b' stroke-width='2.4'%3E%3Ccircle cx='16' cy='16' r='7'/%3E%3Cpath d='M16 3v6M16 23v6M3 16h6M23 16h6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #ffffff;
+  --paper-2: #f2f8fc;
+  --ink: #0a0c0f;
+  --ink-2: #33434f;
+  --rule: #cfdfea;
+  --rule-strong: #0a0c0f;
+  --line: #1b90cc;
+  --accent-text: #0767a0;
+  --field: #8ed4f6;
+  --field-ink: #06131b;
+  --field-ink-2: #12384f;
+  --field-line: #06131b;
+  --field-grid: rgba(6, 19, 27, 0.1);
+  --field-grid-strong: rgba(6, 19, 27, 0.2);
+  --node-fill: #b9e5fa;
+  --node-hot: #ffffff;
+  --packet: #ffffff;
+  --btn-bg: #0a0c0f;
+  --btn-fg: #ffffff;
+  --btn-hover: #1b90cc;
+  --focus: #0a84c6;
+  --danger: #b3261e;
+  --ok: #0b6b3a;
+  --font: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --gutter: clamp(16px, 4vw, 48px);
+  --max: 1320px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --paper: #05080b;
+  --paper-2: #0a1118;
+  --ink: #eef6fb;
+  --ink-2: #a3b8c6;
+  --rule: #1c2b37;
+  --rule-strong: #eef6fb;
+  --line: #7ccbf2;
+  --accent-text: #8ed4f6;
+  --field: #080c10;
+  --field-ink: #eef6fb;
+  --field-ink-2: #a9cde2;
+  --field-line: #7ccbf2;
+  --field-grid: rgba(124, 203, 242, 0.07);
+  --field-grid-strong: rgba(124, 203, 242, 0.15);
+  --node-fill: #080c10;
+  --node-hot: #173f55;
+  --packet: #ffffff;
+  --btn-bg: #8ed4f6;
+  --btn-fg: #05080b;
+  --btn-hover: #ffffff;
+  --focus: #8ed4f6;
+  --danger: #ff8a80;
+  --ok: #7be0a8;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 17px;
+  line-height: 1.55;
+  font-variation-settings: "wdth" 100;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+::selection { background: var(--field); color: var(--field-ink); }
+:root[data-theme="dark"] ::selection { background: #7ccbf2; color: #05080b; }
+html { scrollbar-color: var(--line) var(--paper); scrollbar-width: thin; }
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: var(--paper); }
+::-webkit-scrollbar-thumb { background: var(--line); border: 3px solid var(--paper); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+a { color: inherit; text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
+img, svg { display: block; max-width: 100%; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- buttons ---------- */
+.btn {
+  --h: 52px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+  height: var(--h); padding: 0 22px;
+  font: 600 15px/1 var(--font); font-variation-settings: "wdth" 104;
+  letter-spacing: 0.01em;
+  text-decoration: none; cursor: pointer;
+  border: 1.5px solid var(--rule-strong);
+  background: transparent; color: var(--ink);
+  transition: background-color .25s var(--ease-out), color .25s var(--ease-out), border-color .25s var(--ease-out);
+}
+.btn svg { width: 18px; height: 18px; flex: none; transition: transform .35s var(--ease-out); }
+.btn:hover svg { transform: translateX(3px); }
+.btn--primary { background: var(--btn-bg); color: var(--btn-fg); border-color: var(--btn-bg); }
+.btn--primary:hover { background: var(--btn-hover); border-color: var(--btn-hover); color: var(--btn-fg); }
+:root:not([data-theme="dark"]) .btn--primary:hover { color: #05080b; }
+.btn--ghost:hover { background: var(--ink); color: var(--paper); }
+.btn--sm { --h: 42px; padding: 0 16px; font-size: 14px; }
+.btn[disabled] { opacity: .55; cursor: progress; }
+.roll { display: inline-block; overflow: hidden; line-height: 1.3em; height: 1.3em; }
+.roll .ch { display: inline-block; white-space: pre; text-shadow: 0 1.3em currentColor; transition: transform .5s var(--ease-out); transition-delay: calc(var(--i) * 12ms); }
+.btn:hover .roll .ch, .btn:focus-visible .roll .ch { transform: translateY(-1.3em); }
+
+/* ---------- nav ---------- */
+.nav {
+  position: sticky; top: 0; z-index: 50;
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter: saturate(1.2) blur(10px);
+  -webkit-backdrop-filter: saturate(1.2) blur(10px);
+  border-bottom: 1px solid var(--rule);
+}
+.nav__row { display: flex; align-items: center; gap: 24px; height: 72px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 800; font-size: 19px; letter-spacing: -0.01em; font-variation-settings: "wdth" 112; }
+.brand svg { width: 28px; height: 28px; flex: none; }
+.mode button svg, .menu-btn svg { flex: none; }
+.nav__links { display: flex; gap: 4px; margin-left: auto; }
+.nav__links a { padding: 8px 12px; font-size: 15px; font-weight: 500; text-decoration: none; color: var(--ink-2); transition: color .2s; }
+.nav__links a:hover { color: var(--ink); }
+.nav__right { display: flex; align-items: center; gap: 12px; }
+.mode {
+  display: inline-flex; border: 1px solid var(--rule); padding: 3px; gap: 2px;
+}
+.mode button {
+  display: inline-flex; align-items: center; gap: 6px;
+  font: 500 12px/1 var(--mono); text-transform: uppercase; letter-spacing: .04em;
+  color: var(--ink-2); background: transparent; border: 0; padding: 7px 9px; cursor: pointer;
+}
+.mode button svg { width: 14px; height: 14px; }
+.mode button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.menu-btn { display: none; }
+.progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 9px; pointer-events: none; }
+.progress__bar { position: absolute; left: 0; bottom: 4px; height: 1px; width: 100%; background: var(--line); transform-origin: 0 50%; transform: scaleX(0); }
+.progress__tick { position: absolute; bottom: 0; width: 1px; height: 9px; background: var(--line); transform: translateX(0); }
+.drawer { display: none; }
+
+/* ---------- section sheet frame ---------- */
+.sheet { position: relative; padding: clamp(72px, 10vw, 136px) 0; border-bottom: 1px solid var(--rule); }
+.sheet__head { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 24px 48px; margin-bottom: clamp(40px, 6vw, 72px); }
+.sheet__id { font: 500 12px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); text-align: right; border-left: 1px solid var(--rule); padding-left: 16px; }
+.sheet__id b { display: block; color: var(--ink); font-weight: 600; font-size: 13px; }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+h2 {
+  font-size: clamp(36px, 5.2vw, 72px); line-height: 1.0; font-weight: 800; letter-spacing: -0.03em;
+  font-variation-settings: "wdth" 96; max-width: 16ch;
+}
+.lede { margin: 20px 0 0; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.55; color: var(--ink-2); max-width: 58ch; }
+.crop { position: absolute; width: 14px; height: 14px; border-color: var(--line); border-style: solid; border-width: 0; pointer-events: none; }
+.crop--tl { top: 20px; left: 20px; border-top-width: 1px; border-left-width: 1px; }
+.crop--tr { top: 20px; right: 20px; border-top-width: 1px; border-right-width: 1px; }
+.crop--bl { bottom: 20px; left: 20px; border-bottom-width: 1px; border-left-width: 1px; }
+.crop--br { bottom: 20px; right: 20px; border-bottom-width: 1px; border-right-width: 1px; }
+
+/* ---------- hero ---------- */
+.hero { padding: 0; border-bottom: 1px solid var(--rule); }
+.hero__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); min-height: calc(100svh - 72px); max-height: 940px; }
+.hero__copy { display: flex; flex-direction: column; justify-content: center; padding: 64px 48px 64px var(--gutter); max-width: 640px; margin-left: auto; width: 100%; }
+.hero h1 {
+  font-size: clamp(44px, 5.6vw, 92px); line-height: 0.95; font-weight: 850; letter-spacing: -0.035em;
+  font-variation-settings: "wdth" 92;
+}
+.hero h1 .ln { display: block; overflow: hidden; padding-bottom: 0.06em; margin-bottom: -0.06em; }
+.hero h1 .ln > span { display: inline-block; }
+.hero h1 em { font-style: normal; color: var(--accent-text); }
+.hero__sub { margin: 28px 0 0; font-size: clamp(17px, 1.35vw, 20px); color: var(--ink-2); max-width: 46ch; }
+.hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
+.hero__meta { margin-top: 40px; display: flex; gap: 10px 20px; flex-wrap: wrap; font: 500 12px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--ink-2); }
+.hero__meta span { display: inline-flex; align-items: center; gap: 8px; }
+.hero__meta i { width: 7px; height: 7px; background: var(--line); display: inline-block; }
+
+.field {
+  position: relative; overflow: hidden;
+  background-color: var(--field); color: var(--field-ink);
+  background-image:
+    linear-gradient(var(--field-grid-strong) 1px, transparent 1px),
+    linear-gradient(90deg, var(--field-grid-strong) 1px, transparent 1px),
+    linear-gradient(var(--field-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--field-grid) 1px, transparent 1px);
+  background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+  background-position: -1px -1px;
+}
+.hero__field { border-left: 1px solid var(--rule-strong); display: flex; flex-direction: column; }
+.diagram-wrap { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; padding: 56px 40px 24px; }
+.diagram { width: 100%; max-width: 780px; height: auto; overflow: visible; }
+.diagram .edge { fill: none; stroke: var(--field-line); stroke-width: 1.5; }
+.diagram .edge--return { stroke-dasharray: 6 5; }
+.diagram .node rect { fill: var(--node-fill); stroke: var(--field-line); stroke-width: 1.5; transition: fill .4s var(--ease-out); }
+.diagram .node.is-hot rect { fill: var(--node-hot); }
+.diagram .node .t { font: 700 15px var(--font); font-variation-settings: "wdth" 84; fill: var(--field-ink); letter-spacing: .02em; text-transform: uppercase; }
+.diagram .node .s { font: 500 11.5px var(--mono); fill: var(--field-ink-2); }
+.diagram .node .r { font: 500 11px var(--mono); fill: var(--field-ink); }
+.diagram .node .rl { stroke: var(--field-line); stroke-width: 1; opacity: .35; }
+.diagram .dim { stroke: var(--field-line); stroke-width: 1; fill: none; }
+.diagram .dim-t { font: 600 10.5px var(--mono); fill: var(--field-ink); letter-spacing: .08em; text-transform: uppercase; }
+.diagram .tag circle { fill: var(--field); stroke: var(--field-line); stroke-width: 1.2; }
+.diagram .tag text { font: 600 11px var(--mono); fill: var(--field-ink); text-anchor: middle; dominant-baseline: central; }
+.diagram .packet { fill: var(--packet); stroke: var(--field-line); stroke-width: 1.5; }
+.diagram .arrow { fill: var(--field-line); }
+.diagram .draw { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.js .diagram .draw { stroke-dashoffset: 1; }
+.js .diagram .fade { opacity: 0; }
+
+.titleblock {
+  position: relative; display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+  border-top: 1px solid var(--field-line); background: var(--field);
+  font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .05em;
+}
+.titleblock > div { padding: 10px 14px; border-right: 1px solid var(--field-line); min-width: 0; }
+.titleblock > div:last-child { border-right: 0; }
+.titleblock small { display: block; font-size: 10.5px; color: var(--field-ink-2); margin-bottom: 3px; }
+.titleblock strong { display: block; font-weight: 600; font-size: 12px; color: var(--field-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.titleblock .tb-xy strong { min-width: 13ch; }
+.titleblock strong:not(.mono) { font-size: 11px; }
+.titleblock .tb-status strong { white-space: normal; overflow: visible; line-height: 1.35; text-transform: none; letter-spacing: 0; }
+.status-dot { display: inline-block; width: 7px; height: 7px; background: var(--field-line); margin-right: 8px; vertical-align: 1px; animation: blink 1.2s steps(2, start) infinite; }
+@keyframes blink { to { visibility: hidden; } }
+.xhair { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s; }
+.xhair.on { opacity: 1; }
+.xhair i { position: absolute; background: var(--field-line); opacity: .45; }
+.xhair .h { left: 0; right: 0; height: 1px; top: 0; }
+.xhair .v { top: 0; bottom: 0; width: 1px; left: 0; }
+.demo-note { position: absolute; top: 18px; left: 24px; font: 500 11px/1.3 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--field-ink-2); }
+
+/* ---------- parts list marquee ---------- */
+.parts { border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: auto 1fr; align-items: stretch; }
+.parts__label { padding: 22px var(--gutter); font: 600 12px/1.3 var(--mono); text-transform: uppercase; letter-spacing: .06em; border-right: 1px solid var(--rule); display: flex; align-items: center; white-space: nowrap; }
+.parts__viewport { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.parts__track { display: flex; width: max-content; }
+.parts__track ul { display: flex; margin: 0; padding: 0; list-style: none; }
+.parts__track li { display: flex; align-items: baseline; gap: 10px; padding: 22px 28px; border-right: 1px solid var(--rule); white-space: nowrap; font-size: 17px; font-weight: 600; font-variation-settings: "wdth" 108; }
+.parts__track li span { font: 500 11px var(--mono); color: var(--ink-2); text-transform: uppercase; letter-spacing: .06em; }
+
+/* ---------- services schedule ---------- */
+.schedule { border-top: 1.5px solid var(--rule-strong); }
+.schedule__head, .svc__row { display: grid; grid-template-columns: 88px minmax(0, 3fr) minmax(0, 5fr) minmax(0, 3fr) 48px; gap: 24px; align-items: center; }
+.schedule__head { padding: 12px 0; border-bottom: 1px solid var(--rule); font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); }
+.svc { border-bottom: 1px solid var(--rule); }
+.svc__row { width: 100%; padding: 26px 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; position: relative; }
+.svc__row::before { content: ""; position: absolute; inset: 0 calc(-1 * 16px); background: var(--paper-2); opacity: 0; transition: opacity .3s; z-index: -1; }
+.svc__row:hover::before, .svc.is-open .svc__row::before { opacity: 1; }
+.svc { position: relative; z-index: 0; }
+.svc__id { font: 500 13px var(--mono); color: var(--ink-2); }
+.svc__name { font-size: clamp(20px, 1.9vw, 26px); font-weight: 750; letter-spacing: -0.015em; line-height: 1.15; font-variation-settings: "wdth" 100; }
+.svc__desc { color: var(--ink-2); font-size: 16px; }
+.svc__stack { font: 500 12px/1.6 var(--mono); color: var(--ink-2); text-transform: uppercase; letter-spacing: .03em; }
+.svc__icon { width: 40px; height: 40px; border: 1px solid var(--rule-strong); display: grid; place-items: center; justify-self: end; transition: background .25s, color .25s; }
+.svc__icon svg { width: 16px; height: 16px; transition: transform .45s var(--ease-out); }
+.svc.is-open .svc__icon { background: var(--ink); color: var(--paper); }
+.svc.is-open .svc__icon svg { transform: rotate(45deg); }
+.svc__panel { overflow: hidden; height: 0; }
+.no-js .svc__panel, html:not(.js) .svc__panel { height: auto; }
+.svc__body { display: grid; grid-template-columns: 88px minmax(0, 3fr) minmax(0, 5fr) minmax(0, 3fr) 48px; gap: 24px; padding: 4px 0 32px; }
+.svc__body .svc__label { margin: 0 0 10px; font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); }
+.svc__body ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.svc__body li { display: flex; gap: 10px; align-items: baseline; }
+.svc__body li::before { content: ""; width: 10px; height: 1px; background: var(--line); flex: none; transform: translateY(-4px); }
+.svc__example { border-left: 1px solid var(--line); padding-left: 18px; font-size: 16px; }
+
+/* ---------- flagship ---------- */
+.flagship { border-bottom: 1px solid var(--rule-strong); }
+.flagship .sheet__id { border-color: var(--field-grid-strong); color: var(--field-ink-2); }
+.flagship .sheet__id b { color: var(--field-ink); }
+.flagship .lede { color: var(--field-ink-2); }
+.flagship__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 72px); align-items: start; }
+.crew { border-top: 1.5px solid var(--field-line); }
+.crew__group { padding: 18px 0 6px; font: 600 11px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--field-ink-2); display: flex; justify-content: space-between; }
+.crew__item { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 14px 0; border-bottom: 1px solid var(--field-grid-strong); }
+.crew__item strong { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+.crew__item span { grid-column: 1 / -1; color: var(--field-ink-2); font-size: 15px; }
+.crew__item em { font: 500 11px var(--mono); font-style: normal; text-transform: uppercase; letter-spacing: .05em; color: var(--field-ink-2); align-self: center; }
+.console { background: #05080b; color: #d6e4ec; border: 1.5px solid var(--field-line); font: 400 14px/1.7 var(--mono); }
+:root[data-theme="dark"] .console { background: #02050a; }
+.console__bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-bottom: 1px solid #1c2b37; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #8aa3b3; }
+.console__bar button { font: 600 11px var(--mono); text-transform: uppercase; letter-spacing: .06em; background: transparent; color: #8ed4f6; border: 1px solid #2a4252; padding: 6px 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.console__bar button:hover { border-color: #8ed4f6; }
+.console__bar button svg { width: 12px; height: 12px; }
+.console__body { padding: 20px 20px 24px; min-height: 420px; white-space: pre-wrap; overflow-x: auto; }
+.console__body .c { color: #ffffff; }
+.console__body .n { color: #8ed4f6; }
+.console__body .ok { color: #8ed4f6; }
+.console__body .dim { color: #6e8796; }
+.console__line { display: block; }
+.js .console__line { opacity: 0; transform: translateY(4px); }
+.console__caret { display: inline-block; width: 8px; height: 1.1em; background: #8ed4f6; vertical-align: -3px; animation: blink 1s steps(2, start) infinite; }
+.brain { margin-top: 20px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--field-line); }
+.brain div { padding: 12px 14px; border-right: 1px solid var(--field-grid-strong); border-bottom: 1px solid var(--field-grid-strong); }
+.brain div:nth-child(3n) { border-right: 0; }
+.brain div:nth-last-child(-n+3) { border-bottom: 0; }
+.brain small { display: block; font: 500 10px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--field-ink-2); }
+.brain strong { font-size: 14px; font-weight: 600; }
+
+/* ---------- process ---------- */
+.revs { position: relative; padding-left: 56px; }
+.revs__dim { position: absolute; left: 0; top: 0; bottom: 0; width: 13px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.revs__rail, .revs__fill { position: absolute; left: 6px; top: 0; bottom: 0; width: 1px; background: var(--rule); }
+.revs__fill { background: var(--line); transform-origin: 50% 0; transform: scaleY(0); }
+.revs__lbl { position: absolute; left: 6px; top: 50%; transform: translate(-50%, -50%) rotate(-90deg); background: var(--paper); padding: 0 8px; font-size: 10.5px; color: var(--ink); white-space: nowrap; }
+.rtable__head, .rev { display: grid; grid-template-columns: 64px minmax(0, 7fr) minmax(0, 3fr) minmax(0, 2fr); gap: 24px; }
+.rtable__head { padding: 12px 0; border-top: 1.5px solid var(--rule-strong); border-bottom: 1px solid var(--rule); font-size: 11px; color: var(--ink-2); }
+.rev { padding: 28px 0; border-bottom: 1px solid var(--rule); align-items: start; }
+.rev__tri { width: 34px; height: 30px; overflow: visible; }
+.rev__tri path { fill: var(--paper); stroke: var(--rule-strong); stroke-width: 1.5; stroke-linejoin: miter; transition: fill .4s var(--ease-out), stroke .4s; }
+.rev__tri text { font: 600 12px var(--mono); fill: var(--ink); text-anchor: middle; }
+.rev.is-passed .rev__tri path { fill: var(--line); stroke: var(--line); }
+.rev.is-passed .rev__tri text { fill: #05080b; }
+.rev__desc { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 5fr); gap: 24px; align-items: baseline; }
+.rev h3 { font-size: clamp(24px, 2.4vw, 34px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; font-variation-settings: "wdth" 96; }
+.rev p { margin: 0; color: var(--ink-2); }
+.rev__cell { font-size: 16px; font-weight: 600; padding-top: 6px; }
+.rcell-l { display: none; font-size: 10.5px; color: var(--ink-2); margin-bottom: 4px; }
+
+/* ---------- engagements ---------- */
+.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1.5px solid var(--rule-strong); }
+.plan { --pp: clamp(24px, 3vw, 40px); padding: var(--pp) var(--pp) 0; border-right: 1px solid var(--rule); display: flex; flex-direction: column; min-width: 0; }
+.plan:last-child { border-right: 0; }
+.plan--field { background: var(--field); color: var(--field-ink); border-right-color: var(--field-line); }
+.plan--field .plan__tagline, .plan--field .plan__setup, .plan--field .plan__strip small { color: var(--field-ink-2); }
+.plan h3 { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; font-variation-settings: "wdth" 96; }
+.plan__tagline { margin: 8px 0 0; color: var(--ink-2); min-height: 3.1em; }
+.plan__price { margin-top: 28px; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.plan__price .dimline { flex: 0 0 100%; margin-bottom: 14px; }
+.plan__strip { display: grid; grid-template-columns: auto 1fr auto; margin: 32px calc(-1 * var(--pp)) 0; border-top: 1px solid var(--rule); }
+.plan--field .plan__strip, .plan--field .plan__strip > div { border-color: var(--field-line); }
+.plan__strip > div { padding: 10px 14px; border-right: 1px solid var(--rule); min-width: 0; }
+.plan__strip > div:last-child { border-right: 0; }
+.plan__strip small { display: block; font-size: 10.5px; color: var(--ink-2); margin-bottom: 2px; }
+.plan__strip b { font-size: 12px; font-weight: 650; }
+.plan__price strong { font-size: clamp(30px, 3vw, 42px); font-weight: 800; letter-spacing: -0.03em; font-variation-settings: "wdth" 88; font-variant-numeric: tabular-nums; line-height: 1; }
+.plan__price span { font: 500 13px var(--mono); }
+.plan__setup { margin-top: 8px; font: 500 12px var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--ink-2); }
+.plan ul { list-style: none; margin: 28px 0 32px; padding: 0; display: grid; gap: 10px; flex: 1; align-content: start; }
+.plan li { display: grid; grid-template-columns: 18px 1fr; gap: 10px; font-size: 15.5px; }
+.plan li svg { width: 16px; height: 16px; margin-top: 4px; color: var(--line); }
+.plan--field li svg { color: var(--field-line); }
+.plan .btn { width: 100%; }
+.plan--field .btn--primary { background: var(--field-ink); color: var(--field); border-color: var(--field-ink); }
+.plan--field .btn--primary:hover { background: var(--paper); color: var(--ink); border-color: var(--field-ink); }
+.plan__setup--text { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.plans-note { margin-top: 18px; font-size: 15px; color: var(--ink-2); }
+
+/* ---------- general notes ---------- */
+.notes__grid { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: clamp(32px, 5vw, 80px); align-items: start; }
+.notes ol { list-style: none; margin: 0; padding: 0; counter-reset: n; columns: 2; column-gap: 48px; border-top: 1.5px solid var(--rule-strong); }
+.notes li { break-inside: avoid; counter-increment: n; display: grid; grid-template-columns: 40px 1fr; padding: 20px 0; border-bottom: 1px solid var(--rule); }
+.notes li::before { content: counter(n) "."; font: 600 14px var(--mono); color: var(--accent-text); }
+.notes li strong { display: block; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 4px; }
+.notes li span { color: var(--ink-2); font-size: 15.5px; }
+.stamp { width: min(100%, 260px); margin: 0 auto; color: var(--accent-text); }
+.stamp text { font: 700 13.5px var(--mono); letter-spacing: .22em; fill: currentColor; }
+.stamp-cap { text-align: center; margin-top: 18px; font: 500 12px/1.6 var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--ink-2); }
+
+/* ---------- faq ---------- */
+.faq__grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(32px, 5vw, 80px); }
+.faq__grid h2 { max-width: 10ch; }
+.faq details { border-bottom: 1px solid var(--rule); interpolate-size: allow-keywords; }
+.faq details:first-child { border-top: 1.5px solid var(--rule-strong); }
+.faq summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1fr 40px; gap: 24px; align-items: center; padding: 24px 0; font-size: clamp(18px, 1.6vw, 22px); font-weight: 700; letter-spacing: -0.01em; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary .svc__icon { width: 36px; height: 36px; }
+.faq details[open] summary .svc__icon { background: var(--ink); color: var(--paper); }
+.faq details[open] summary .svc__icon svg { transform: rotate(45deg); }
+.faq details::details-content { block-size: 0; overflow: hidden; transition: block-size .45s var(--ease-out), content-visibility .45s allow-discrete; }
+.faq details[open]::details-content { block-size: auto; }
+.faq details p { margin: 0 0 26px; color: var(--ink-2); max-width: 62ch; }
+
+/* ---------- contact ---------- */
+.contact__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 80px); align-items: start; }
+.contact h2 { max-width: 12ch; }
+.contact .lede { color: var(--field-ink-2); }
+.contact .sheet__id { border-color: var(--field-grid-strong); color: var(--field-ink-2); }
+.contact__list { margin: 28px 0 32px; padding: 0; list-style: none; display: grid; gap: 10px; }
+.contact__list li { display: grid; grid-template-columns: 18px 1fr; gap: 12px; }
+.contact__list svg { width: 16px; height: 16px; margin-top: 5px; }
+.contact .btn--primary { background: var(--field-ink); color: var(--field); border-color: var(--field-ink); }
+.contact .btn--primary:hover { background: var(--paper); color: var(--ink); }
+.contact__mail { margin-top: 18px; font: 500 13px var(--mono); }
+.form { background: var(--paper); color: var(--ink); border: 1.5px solid var(--field-line); }
+.form__head { display: flex; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid var(--rule); font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); }
+.form__body { padding: clamp(20px, 3vw, 32px); display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.fld { display: grid; gap: 8px; min-width: 0; }
+.fld--full { grid-column: 1 / -1; }
+.fld label { font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: .05em; }
+.fld label span { color: var(--ink-2); font-weight: 400; text-transform: none; letter-spacing: 0; }
+.fld input, .fld textarea, .fld select {
+  width: 100%; font: 400 16px/1.4 var(--font); color: var(--ink); background: var(--paper);
+  border: 0; border-bottom: 1.5px solid var(--rule-strong); padding: 10px 0; border-radius: 0; caret-color: var(--line);
+  transition: border-color .2s;
+}
+.fld select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 12px) 55%, calc(100% - 7px) 55%; background-size: 5px 5px; background-repeat: no-repeat; }
+.fld textarea { resize: vertical; min-height: 120px; }
+.fld input::placeholder, .fld textarea::placeholder { color: var(--ink-2); opacity: 1; }
+.fld input:focus, .fld textarea:focus, .fld select:focus { outline: none; border-bottom-color: var(--line); box-shadow: 0 1.5px 0 var(--line); }
+.fld.has-error input, .fld.has-error textarea { border-bottom-color: var(--danger); }
+.fld__err { font: 500 12px var(--mono); color: var(--danger); min-height: 0; }
+.form__foot { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 4px; }
+.form__foot p { margin: 0; font-size: 13px; color: var(--ink-2); }
+.form__alert { grid-column: 1 / -1; padding: 12px 14px; border: 1px solid var(--danger); color: var(--danger); font-size: 14px; display: none; }
+.form__alert.on { display: block; }
+.form__done { padding: clamp(28px, 4vw, 48px); display: none; }
+.form__done.on { display: block; }
+.form__done h3 { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; margin: 16px 0 8px; }
+.form__done p { margin: 0; color: var(--ink-2); }
+.form__done svg { width: 44px; height: 44px; color: var(--line); }
+.spin { width: 16px; height: 16px; border: 1.5px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; display: none; }
+.is-sending .spin { display: inline-block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- footer title block ---------- */
+.foot { padding: 56px 0 40px; }
+.foot__block { display: grid; grid-template-columns: 2.2fr 1.4fr 1.4fr 1fr 1fr; border: 1.5px solid var(--rule-strong); }
+.foot__block > div { padding: 20px 22px; border-right: 1px solid var(--rule); min-width: 0; }
+.foot__block > div:last-child { border-right: 0; }
+.foot__block small { display: block; font: 500 10.5px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); margin-bottom: 10px; }
+.foot__brand { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+.foot__brand p { margin: 0; color: var(--ink-2); font-size: 15px; max-width: 34ch; }
+.foot__block ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 15px; }
+.foot__block a { text-decoration: none; }
+.foot__block a:hover { text-decoration: underline; color: var(--accent-text); }
+.foot__meta { display: grid; gap: 12px; font: 500 12px var(--mono); text-transform: uppercase; letter-spacing: .04em; }
+.foot__meta b { display: block; font-weight: 600; }
+.foot__legal { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 18px; font: 500 11.5px var(--mono); color: var(--ink-2); text-transform: uppercase; letter-spacing: .05em; }
+
+/* ---------- drafting lettering: expanded Archivo caps; mono stays on data ---------- */
+.sheet__id, .titleblock small, .titleblock strong:not(.mono), .form__head, .fld label, .hero__meta, .stamp-cap,
+.crew__group, .crew__item em, .rcell-l, .rtable__head, .svc__label, .schedule__head, .parts__label,
+.foot__block small, .foot__legal, .demo-note, .mode button, .plan__strip small, .plan__strip b, .draft, .dimline span, .callout, .revs__lbl, .brain small, .plan__setup--text {
+  font-family: var(--font); font-variation-settings: "wdth" 125; font-weight: 650; letter-spacing: .07em; text-transform: uppercase;
+}
+.sheet__id b, .plan__strip b.mono { font-family: var(--mono); font-variation-settings: normal; letter-spacing: 0; }
+.contact__mail { font: 500 15px var(--font); }
+.fld label span { font-weight: 400; text-transform: none; letter-spacing: 0; font-variation-settings: "wdth" 100; }
+
+/* dimension line: end ticks, hairline, lettered label */
+.dimline { display: flex; align-items: center; gap: 10px; height: 13px; color: var(--line); border-left: 1px solid currentColor; border-right: 1px solid currentColor; }
+.dimline::before, .dimline::after { content: ""; flex: 1; height: 1px; background: currentColor; }
+.dimline span { color: var(--ink); font-size: 10.5px; white-space: nowrap; }
+.field .dimline, .plan--field .dimline { color: var(--field-line); }
+.field .dimline span, .plan--field .dimline span { color: var(--field-ink); }
+.dimline--block { margin-bottom: 18px; }
+
+/* revision-cloud flag for copy awaiting confirmation */
+.draft { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; padding: 3px 8px; border: 1px dashed var(--line); color: var(--accent-text); vertical-align: middle; white-space: nowrap; }
+.draft::before { content: ""; width: 9px; height: 8px; background: currentColor; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.sheet__id .draft { margin-top: 10px; }
+
+/* detail callout linking sheets */
+.callout { display: inline-flex; align-items: center; gap: 12px; margin-top: 24px; font-size: 11px; color: var(--field-ink); text-decoration: none; }
+.callout .balloon { width: 26px; height: 26px; border: 1.2px solid var(--field-line); border-radius: 50%; display: grid; place-items: center; font: 600 11px var(--mono); letter-spacing: 0; flex: none; }
+.callout .leader { width: 36px; height: 1px; background: var(--field-line); flex: none; }
+.callout:hover { text-decoration: underline; text-underline-offset: .3em; }
+
+/* ---------- theme re-print transition ---------- */
+::view-transition-old(root) { animation: none; }
+::view-transition-new(root) { animation: reprint .9s var(--ease-out) both; }
+@keyframes reprint { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1080px) {
+  .nav__links { display: none; }
+  .menu-btn { display: inline-flex; }
+  .nav__right { margin-left: auto; }
+  .hero__grid { grid-template-columns: 1fr; min-height: 0; max-height: none; }
+  .hero__copy { max-width: none; margin: 0; padding: 56px var(--gutter) 48px; }
+  .hero__field { border-left: 0; border-top: 1px solid var(--rule-strong); }
+  .flagship__grid, .contact__grid, .faq__grid, .notes__grid { grid-template-columns: 1fr; }
+  .plans { grid-template-columns: 1fr; }
+  .plan { border-right: 0; border-bottom: 1px solid var(--rule); }
+  .plan--field { border-bottom-color: var(--field-line); }
+  .plan:last-child { border-bottom: 0; }
+  .plan__tagline { min-height: 0; }
+  .rev__desc { grid-template-columns: 1fr; gap: 8px; }
+  .foot__block { grid-template-columns: 1fr 1fr; }
+  .foot__block > div { border-bottom: 1px solid var(--rule); }
+  .foot__brand { grid-column: 1 / -1; }
+  .stamp { width: 200px; margin: 0; }
+  .stamp-cap { text-align: left; }
+}
+@media (max-width: 760px) {
+  body { font-size: 16px; }
+  .mode button .lbl { display: none; }
+  .nav__right .btn--sm:not(.menu-btn) { display: none; }
+  .hero__actions .btn, .contact .btn--primary, .form__foot .btn { width: 100%; }
+  .menu-btn .lbl { display: none; }
+  .menu-btn { padding: 0 12px; }
+  .foot__block small:empty, .foot__spacer { display: none; }
+  .sheet__head { grid-template-columns: 1fr; }
+  .sheet__id { text-align: left; border-left: 0; padding-left: 0; border-top: 1px solid var(--rule); padding-top: 10px; }
+  .schedule__head { display: none; }
+  .svc__row { grid-template-columns: 52px 1fr 40px; gap: 6px 12px; align-items: start; }
+  .svc__desc { grid-column: 2 / 3; grid-row: 2; }
+  .svc__stack { grid-column: 2 / 3; grid-row: 3; }
+  .svc__icon { grid-column: 3; grid-row: 1; }
+  .svc__body { grid-template-columns: 1fr; padding-left: 64px; }
+  .svc__body > .sp { display: none; }
+  .revs { padding-left: 36px; }
+  .rtable__head { display: none; }
+  .rev:first-of-type { border-top: 1.5px solid var(--rule-strong); }
+  .rev { grid-template-columns: 40px 1fr; gap: 12px 14px; }
+  .rev__desc { grid-template-columns: 1fr; gap: 8px; }
+  .rev__cell { grid-column: 2; padding-top: 0; }
+  .rcell-l { display: block; }
+  .notes ol { columns: 1; }
+  .brain { grid-template-columns: 1fr 1fr; }
+  .brain div:nth-child(3n) { border-right: 1px solid var(--field-grid-strong); }
+  .brain div:nth-child(2n) { border-right: 0; }
+  .brain div:nth-last-child(-n+3) { border-bottom: 1px solid var(--field-grid-strong); }
+  .brain div:nth-last-child(-n+2) { border-bottom: 0; }
+  .form__body { grid-template-columns: 1fr; }
+  .titleblock { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .titleblock > div { border-bottom: 1px solid var(--field-line); }
+  .titleblock > div:nth-child(2n) { border-right: 0; }
+  .titleblock .tb-status { grid-column: 1 / -1; border-bottom: 0; }
+  .titleblock .tb-xy { display: none; }
+  .diagram-wrap { padding: 48px 12px 16px; }
+  .diagram .node .s { display: none; }
+  .diagram .node .t { font-size: 22px; font-variation-settings: "wdth" 70; }
+  .diagram .node .r, .diagram .node .rl { display: none; }
+  .diagram .dim-t { font-size: 14px; }
+  .console__body { font-size: 12.5px; min-height: 380px; padding: 16px; }
+  .parts__label { padding: 18px 16px; }
+  .parts__track li { padding: 18px 20px; font-size: 16px; }
+  .foot__block { grid-template-columns: 1fr; }
+  .crop { display: none; }
+}
+.drawer {
+  position: fixed; inset: 72px 0 0 0; z-index: 49; background: var(--paper);
+  border-top: 1px solid var(--rule); padding: 12px var(--gutter) 32px; flex-direction: column;
+}
+.drawer.on { display: flex; }
+.drawer a:not(.btn) { padding: 18px 0; border-bottom: 1px solid var(--rule); font-size: 26px; font-weight: 750; letter-spacing: -0.02em; text-decoration: none; display: flex; justify-content: space-between; align-items: baseline; }
+.drawer a span { font: 500 12px var(--mono); color: var(--ink-2); }
+.drawer .btn { margin-top: 24px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  .js .diagram .draw { stroke-dashoffset: 0; }
+  .js .diagram .fade, .js .console__line { opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></g></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.75"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18" fill="none" stroke="currentColor" stroke-width="1.75"/></symbol>
+    <symbol id="i-replay" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-mark" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="26" height="26"/><circle cx="16" cy="16" r="7"/><path d="M16 3v6M16 23v6M3 16h6M23 16h6"/></g></symbol>
+  </defs>
+</svg>
+
+<a class="sr" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="wrap nav__row">
+    <a class="brand" href="#top" aria-label="OutboundOS home"><svg aria-hidden="true"><use href="#i-mark"/></svg>OutboundOS</a>
+    <nav class="nav__links" aria-label="Primary">
+      <a href="#services">Services</a>
+      <a href="#workforce">AI Workforce</a>
+      <a href="#process">Process</a>
+      <a href="#engagements">Pricing</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav__right">
+      <div class="mode" role="group" aria-label="Color mode">
+        <button type="button" data-set-theme="light" aria-pressed="true"><svg aria-hidden="true"><use href="#i-sun"/></svg><span class="lbl">Blueline</span></button>
+        <button type="button" data-set-theme="dark" aria-pressed="false"><svg aria-hidden="true"><use href="#i-moon"/></svg><span class="lbl">Blueprint</span></button>
+      </div>
+      <a class="btn btn--primary btn--sm" href="https://calendly.com/francisco-r-outboundos/30min" target="_blank" rel="noopener noreferrer"><span class="roll" data-roll>Book a call</span></a>
+      <button class="btn btn--ghost btn--sm menu-btn" type="button" aria-expanded="false" aria-controls="drawer" aria-label="Menu"><svg aria-hidden="true"><use href="#i-menu"/></svg><span class="lbl">Menu</span></button>
+    </div>
+  </div>
+  <div class="progress" aria-hidden="true"><div class="progress__bar"></div><div class="progress__tick"></div></div>
+</header>
+
+<div class="drawer" id="drawer">
+  <a href="#services">Services <span>S-100</span></a>
+  <a href="#workforce">AI Workforce <span>P-200</span></a>
+  <a href="#process">Process <span>R-300</span></a>
+  <a href="#engagements">Pricing <span>E-400</span></a>
+  <a href="#faq">FAQ <span>Q-600</span></a>
+  <a class="btn btn--primary" href="https://calendly.com/francisco-r-outboundos/30min" target="_blank" rel="noopener noreferrer">Book a 30-min call</a>
+</div>
+
+<main id="main">
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="top">
+  <div class="hero__grid">
+    <div class="hero__copy">
+      <h1 aria-label="We build the software your business runs on.">
+        <span class="ln" aria-hidden="true"><span>We build the</span></span>
+        <span class="ln" aria-hidden="true"><span>software your</span></span>
+        <span class="ln" aria-hidden="true"><span>business <em>runs on.</em></span></span>
+      </h1>
+      <p class="hero__sub">OutboundOS is a software studio for service businesses. We design, build and run custom software and AI systems, from agents that answer your phones to the tools your office uses every day.</p>
+      <div class="hero__actions">
+        <a class="btn btn--primary" href="https://calendly.com/francisco-r-outboundos/30min" target="_blank" rel="noopener noreferrer"><span class="roll" data-roll>Book a 30-min call</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn--ghost" href="#services"><span class="roll" data-roll>See what we build</span></a>
+      </div>
+      <div class="hero__meta"><span><i></i>Designed, built &amp; run in-house</span><span><i></i>AWS serverless + Next.js</span></div>
+    </div>
+
+    <figure class="hero__field field" style="margin:0">
+      <p class="demo-note">Drawing A-001 · a system we run</p>
+      <div class="diagram-wrap" id="diagramWrap">
+        <svg class="diagram" id="diagram" viewBox="0 0 760 600" role="img" aria-labelledby="dgTitle dgDesc">
+          <title id="dgTitle">AI Receptionist system architecture</title>
+          <desc id="dgDesc">An inbound call reaches a voice agent, passes through an API gateway to a worker function, which reads the Business Brain database, books a calendar slot, texts the customer a confirmation, and writes every action to an audit log.</desc>
+          <defs>
+            <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrow" d="M0 1 L10 5 L0 9 z"/></marker>
+            <marker id="dt" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M2 8 L8 2" stroke="currentColor" style="stroke:var(--field-line)" stroke-width="1.4"/></marker>
+          </defs>
+
+          <!-- dimension line: end to end -->
+          <g class="fade dimg">
+            <path class="dim" d="M40 22 V36 M720 22 V36" />
+            <path class="dim" d="M40 29 H720" marker-start="url(#dt)" marker-end="url(#dt)"/>
+            <rect x="290" y="21" width="180" height="16" style="fill:var(--field)"/>
+            <text class="dim-t" x="380" y="33" text-anchor="middle">One call, end to end</text>
+          </g>
+          <g class="fade dimg">
+            <path class="dim" d="M734 368 H748 M734 544 H748" />
+            <path class="dim" d="M741 368 V544" marker-start="url(#dt)" marker-end="url(#dt)"/>
+          </g>
+
+          <!-- edges -->
+          <path class="edge draw" id="e-ab" pathLength="1" d="M208 92 H296" marker-end="url(#ah)"/>
+          <path class="edge draw" id="e-bc" pathLength="1" d="M396 128 V212" marker-end="url(#ah)"/>
+          <path class="edge draw" id="e-cd" pathLength="1" d="M496 248 H552" marker-end="url(#ah)"/>
+          <path class="edge draw" id="e-de" pathLength="1" d="M636 284 V368" marker-end="url(#ah)"/>
+          <path class="edge draw" id="e-df" pathLength="1" d="M584 284 V330 H420 V368" marker-end="url(#ah)"/>
+          <path class="edge draw" id="e-fg" pathLength="1" d="M296 404 H208" marker-end="url(#ah)"/>
+          <path class="edge edge--return draw" id="e-ga" pathLength="1" d="M124 368 V128" marker-end="url(#ah)"/>
+          <path class="edge draw" id="e-fh" pathLength="1" d="M372 440 V472" marker-end="url(#ah)"/>
+          <path class="edge draw" id="e-eh" pathLength="1" d="M552 508 H496" marker-end="url(#ah)"/>
+
+          <!-- nodes -->
+          <g class="node" id="n-a"><rect class="draw" pathLength="1" x="40" y="56" width="168" height="72"/><g class="fade"><text class="t" x="56" y="86">Inbound call</text><text class="s" x="56" y="108">(214) 555-0143</text></g></g>
+          <g class="node" id="n-b"><rect class="draw" pathLength="1" x="296" y="56" width="200" height="72"/><g class="fade"><text class="t" x="312" y="86">Voice agent</text><text class="s" x="312" y="108">Vapi · ElevenLabs</text></g></g>
+          <g class="node" id="n-c"><rect class="draw" pathLength="1" x="296" y="212" width="200" height="72"/><g class="fade"><text class="t" x="312" y="242">API Gateway</text><text class="s" x="312" y="264">REST + WebSocket</text></g></g>
+          <g class="node" id="n-d"><rect class="draw" pathLength="1" x="552" y="212" width="168" height="72"/><g class="fade"><text class="t" x="568" y="242">Worker</text><text class="s" x="568" y="264">AWS Lambda</text></g></g>
+          <g class="node" id="n-e"><rect class="draw" pathLength="1" x="552" y="368" width="168" height="176"/>
+            <g class="fade">
+              <text class="t" x="568" y="396">Business Brain</text><text class="s" x="568" y="416">DynamoDB</text>
+              <path class="rl" d="M568 430 H704 M568 456 H704 M568 482 H704 M568 508 H704"/>
+              <text class="r" x="568" y="447">Pricebook</text><text class="r" x="568" y="473">Service area</text><text class="r" x="568" y="499">Hours · on-call</text><text class="r" x="568" y="525">Escalation</text>
+            </g>
+          </g>
+          <g class="node" id="n-f"><rect class="draw" pathLength="1" x="296" y="368" width="200" height="72"/><g class="fade"><text class="t" x="312" y="398">Calendar</text><text class="s" x="312" y="420">book_appointment()</text></g></g>
+          <g class="node" id="n-g"><rect class="draw" pathLength="1" x="40" y="368" width="168" height="72"/><g class="fade"><text class="t" x="56" y="398">SMS</text><text class="s" x="56" y="420">send_sms() · Twilio</text></g></g>
+          <g class="node" id="n-h"><rect class="draw" pathLength="1" x="296" y="472" width="200" height="72"/><g class="fade"><text class="t" x="312" y="502">Audit log</text><text class="s" x="312" y="524">logged · reversible</text></g></g>
+
+          <!-- callout tags -->
+          <g class="tag fade"><circle cx="40" cy="56" r="11"/><text x="40" y="56">1</text></g>
+          <g class="tag fade"><circle cx="720" cy="368" r="11"/><text x="720" y="368">2</text></g>
+          <g class="tag fade"><circle cx="296" cy="472" r="11"/><text x="296" y="472">3</text></g>
+
+          <circle class="packet" id="packet" r="6" cx="208" cy="92" opacity="0"/>
+        </svg>
+        <div class="xhair" aria-hidden="true"><i class="h"></i><i class="v"></i></div>
+      </div>
+      <div class="titleblock" aria-live="polite">
+        <div><small>Project</small><strong>AI Receptionist</strong></div>
+        <div><small>Client</small><strong>Arctic Air (demo)</strong></div>
+        <div class="tb-status"><small>Status</small><strong class="mono" id="tbStatus"><span class="status-dot" aria-hidden="true"></span><span id="tbStatusText">Drawing system…</span></strong></div>
+        <div><small>Sheet / Rev</small><strong class="mono">A-001 / C</strong></div>
+        <div class="tb-xy"><small>Cursor</small><strong class="mono" id="tbXY">X —&nbsp; Y —</strong></div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- ================= PARTS LIST ================= -->
+<section class="parts" aria-label="Technology we build on">
+  <div class="parts__label">Parts list</div>
+  <div class="parts__viewport">
+    <div class="parts__track" id="partsTrack">
+      <ul>
+        <li>AWS Lambda <span>compute</span></li>
+        <li>API Gateway <span>REST · WS</span></li>
+        <li>DynamoDB <span>data</span></li>
+        <li>Terraform <span>infra</span></li>
+        <li>Next.js <span>web</span></li>
+        <li>Vercel <span>hosting</span></li>
+        <li>Vapi <span>voice</span></li>
+        <li>ElevenLabs <span>speech</span></li>
+        <li>Twilio <span>sms</span></li>
+        <li>OpenAI <span>llm</span></li>
+        <li>Anthropic <span>llm</span></li>
+        <li>Stripe <span>billing</span></li>
+        <li>Google Calendar <span>booking</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SERVICES ================= -->
+<section class="sheet" id="services">
+  <span class="crop crop--tl"></span><span class="crop crop--tr"></span>
+  <div class="wrap">
+    <div class="sheet__head">
+      <div>
+        <h2>One studio for the software behind the work.</h2>
+        <p class="lede">We take a problem in your operation, draw the system that fixes it, build it, and keep it running. Most projects combine two or three of these.</p>
+      </div>
+      <div class="sheet__id"><b>S-100</b>Schedule of services<br><span class="draft">Draft copy · confirm</span></div>
+    </div>
+
+    <div class="dimline dimline--block" aria-hidden="true"><span>Six services · one accountable team</span></div>
+    <div class="schedule" id="schedule">
+      <div class="schedule__head" aria-hidden="true"><span>Item</span><span>Service</span><span>What it does for you</span><span>Typical stack</span><span></span></div>
+
+      <div class="svc">
+        <button class="svc__row" type="button" aria-expanded="false" aria-controls="svc1">
+          <span class="svc__id">S-101</span>
+          <span class="svc__name">AI agents &amp; voice</span>
+          <span class="svc__desc">Agents that answer calls and texts in your company's voice, working from your facts.</span>
+          <span class="svc__stack">Vapi · Twilio · LLMs</span>
+          <span class="svc__icon" aria-hidden="true"><svg><use href="#i-plus"/></svg></span>
+        </button>
+        <div class="svc__panel" id="svc1" role="region"><div class="svc__body"><span class="sp"></span>
+          <div><p class="svc__label">Deliverables</p><ul><li>Voice receptionist</li><li>SMS follow-up agent</li><li>Escalation rules</li><li>Audit log with undo</li></ul></div>
+          <p class="svc__example">Example: an AI receptionist that answers after-hours calls, quotes from your pricebook and books the slot on your calendar.</p>
+          <span class="sp"></span></div></div>
+      </div>
+
+      <div class="svc">
+        <button class="svc__row" type="button" aria-expanded="false" aria-controls="svc2">
+          <span class="svc__id">S-102</span>
+          <span class="svc__name">Workflow automation</span>
+          <span class="svc__desc">The repetitive office work (reminders, follow-ups, data entry) handled by systems that run on their own.</span>
+          <span class="svc__stack">Lambda · queues · webhooks</span>
+          <span class="svc__icon" aria-hidden="true"><svg><use href="#i-plus"/></svg></span>
+        </button>
+        <div class="svc__panel" id="svc2" role="region"><div class="svc__body"><span class="sp"></span>
+          <div><p class="svc__label">Deliverables</p><ul><li>Process map</li><li>Event-driven jobs</li><li>Failure alerts</li><li>Run history</li></ul></div>
+          <p class="svc__example">Example: missed-call text-back, a review request after every completed job, and invoice reminders on a schedule.</p>
+          <span class="sp"></span></div></div>
+      </div>
+
+      <div class="svc">
+        <button class="svc__row" type="button" aria-expanded="false" aria-controls="svc3">
+          <span class="svc__id">S-103</span>
+          <span class="svc__name">Internal tools</span>
+          <span class="svc__desc">The admin panel, job board or report your team actually needs, instead of five spreadsheets.</span>
+          <span class="svc__stack">Next.js · DynamoDB</span>
+          <span class="svc__icon" aria-hidden="true"><svg><use href="#i-plus"/></svg></span>
+        </button>
+        <div class="svc__panel" id="svc3" role="region"><div class="svc__body"><span class="sp"></span>
+          <div><p class="svc__label">Deliverables</p><ul><li>Screen designs</li><li>Role-based access</li><li>Real-time updates</li><li>Exports</li></ul></div>
+          <p class="svc__example">Example: a dispatch board that shows every truck, job and open estimate on one screen.</p>
+          <span class="sp"></span></div></div>
+      </div>
+
+      <div class="svc">
+        <button class="svc__row" type="button" aria-expanded="false" aria-controls="svc4">
+          <span class="svc__id">S-104</span>
+          <span class="svc__name">Websites &amp; web apps</span>
+          <span class="svc__desc">Fast marketing sites and customer-facing apps, designed and engineered in-house.</span>
+          <span class="svc__stack">Next.js · Vercel</span>
+          <span class="svc__icon" aria-hidden="true"><svg><use href="#i-plus"/></svg></span>
+        </button>
+        <div class="svc__panel" id="svc4" role="region"><div class="svc__body"><span class="sp"></span>
+          <div><p class="svc__label">Deliverables</p><ul><li>Design system</li><li>Responsive build</li><li>Forms routed to your inbox</li><li>Analytics</li></ul></div>
+          <p class="svc__example">Example: a site that loads fast on a phone between jobs and sends every inquiry to the right person.</p>
+          <span class="sp"></span></div></div>
+      </div>
+
+      <div class="svc">
+        <button class="svc__row" type="button" aria-expanded="false" aria-controls="svc5">
+          <span class="svc__id">S-105</span>
+          <span class="svc__name">Integrations &amp; data</span>
+          <span class="svc__desc">Connect the platforms you already pay for so data moves without copy and paste.</span>
+          <span class="svc__stack">Jobber · HCP · ServiceTitan</span>
+          <span class="svc__icon" aria-hidden="true"><svg><use href="#i-plus"/></svg></span>
+        </button>
+        <div class="svc__panel" id="svc5" role="region"><div class="svc__body"><span class="sp"></span>
+          <div><p class="svc__label">Deliverables</p><ul><li>Provider adapters</li><li>Sync jobs</li><li>Data model</li><li>Error handling</li></ul></div>
+          <p class="svc__example">Example: new jobs in your field-service platform sync to the calendar and billing without anyone re-typing them.</p>
+          <span class="sp"></span></div></div>
+      </div>
+
+      <div class="svc">
+        <button class="svc__row" type="button" aria-expanded="false" aria-controls="svc6">
+          <span class="svc__id">S-106</span>
+          <span class="svc__name">Run &amp; maintain</span>
+          <span class="svc__desc">We host, monitor and improve what we build. One team stays accountable after launch.</span>
+          <span class="svc__stack">Terraform · monitoring</span>
+          <span class="svc__icon" aria-hidden="true"><svg><use href="#i-plus"/></svg></span>
+        </button>
+        <div class="svc__panel" id="svc6" role="region"><div class="svc__body"><span class="sp"></span>
+          <div><p class="svc__label">Deliverables</p><ul><li>Hosting</li><li>Monitoring &amp; alerts</li><li>Fixes and updates</li><li>Change log</li></ul></div>
+          <p class="svc__example">Example: monthly improvements to a live system, with every change written down and reversible.</p>
+          <span class="sp"></span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FLAGSHIP ================= -->
+<section class="sheet field flagship" id="workforce">
+  <div class="wrap">
+    <div class="sheet__head">
+      <div>
+        <h2>Our flagship product: an AI workforce for home services.</h2>
+        <p class="lede">Built first for HVAC, plumbing and electrical shops. Each AI employee owns one job and reads the Business Brain, a single record of how your business runs, before it acts.</p>
+      </div>
+      <div class="sheet__id"><b>P-200</b>Product sheet</div>
+    </div>
+
+    <div class="flagship__grid">
+      <div>
+        <div class="crew">
+          <div class="crew__group"><span>Front Office</span><span>Live from day one</span></div>
+          <div class="crew__item"><strong>AI Receptionist</strong><em>Calls</em><span>Answers every call in your company's voice, quotes from your pricebook and books the job.</span></div>
+          <div class="crew__item"><strong>AI Follow-up Specialist</strong><em>Leads</em><span>Texts back missed calls in seconds and follows every unbooked lead until it books or opts out.</span></div>
+          <div class="crew__item"><strong>AI Review Manager</strong><em>Reviews</em><span>Requests a review after every job and routes unhappy customers to you first.</span></div>
+          <div class="crew__group"><span>Full Workforce</span><span>Add as you grow</span></div>
+          <div class="crew__item"><strong>Office Manager · Scheduling &amp; Dispatch</strong><em>Admin</em><span>Keeps records in order and routes jobs against your crews' calendars.</span></div>
+          <div class="crew__item"><strong>Estimator · Collections</strong><em>Money</em><span>Drafts estimates for your one-tap approval and follows up on unpaid invoices.</span></div>
+        </div>
+        <a class="callout" href="#top"><span class="balloon">2</span><span class="leader" aria-hidden="true"></span>Detail: the Business Brain on sheet A-001</a>
+      </div>
+
+      <div>
+        <div class="console" aria-label="Example trace: the AI Receptionist checks the Business Brain before booking">
+          <div class="console__bar"><span>trace · receptionist · arctic air (demo)</span><button type="button" id="replay"><svg aria-hidden="true"><use href="#i-replay"/></svg>Replay call</button></div>
+          <div class="console__body" id="console"><span class="console__line"><span class="c">&gt; receptionist.answer(incoming_call)</span></span><span class="console__line dim">  reading the Business Brain before acting…</span><span class="console__line">&nbsp;</span><span class="console__line"><span class="c">&gt; brain.service_area(</span><span class="n">"75034"</span><span class="c">)</span></span><span class="console__line ok">  ✓ in zone · Zone A</span><span class="console__line"><span class="c">&gt; brain.pricebook(</span><span class="n">"ac_diagnostic"</span><span class="c">)</span></span><span class="console__line ok">  ✓ $189 · credited toward the repair</span><span class="console__line"><span class="c">&gt; brain.hours(now)</span></span><span class="console__line ok">  ✓ after-hours rule · on-call tech: Marcus</span><span class="console__line">&nbsp;</span><span class="console__line"><span class="c">&gt; calendar.book(</span><span class="n">"Tue 08:00"</span><span class="c">, truck=2)</span></span><span class="console__line ok">  ✓ booked · confirmation texted</span><span class="console__line dim">  logged · reversible · undo available</span><span class="console__caret" aria-hidden="true"></span></div>
+        </div>
+        <div class="dimline" style="margin-top:22px" aria-hidden="true"><span>Read before every action</span></div>
+        <div class="brain" style="margin-top:12px" aria-label="What the Business Brain holds">
+          <div><small>Record</small><strong>Services &amp; pricebook</strong></div>
+          <div><small>Record</small><strong>Service area &amp; zones</strong></div>
+          <div><small>Record</small><strong>Hours &amp; after-hours</strong></div>
+          <div><small>Record</small><strong>Team, trucks, calendars</strong></div>
+          <div><small>Record</small><strong>Policies &amp; FAQs</strong></div>
+          <div><small>Record</small><strong>Escalation rules</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PROCESS ================= -->
+<section class="sheet" id="process">
+  <span class="crop crop--tl"></span><span class="crop crop--tr"></span>
+  <div class="wrap">
+    <div class="sheet__head">
+      <div>
+        <h2>Drawn before it's built. Run after it ships.</h2>
+        <p class="lede">Every project moves through the same five revisions. You sign off on the drawing before we write the code.</p>
+      </div>
+      <div class="sheet__id"><b>R-300</b>Revision table</div>
+    </div>
+
+    <div class="revs" id="revs">
+      <div class="revs__dim" aria-hidden="true"><span class="revs__rail"></span><span class="revs__fill"></span><span class="revs__lbl">Scope to run</span></div>
+      <div class="rtable__head" aria-hidden="true"><span>Rev</span><span>Description</span><span>You receive</span><span>Sign-off</span></div>
+      <div class="rev"><svg class="rev__tri" viewBox="0 0 34 30" aria-hidden="true"><path d="M17 2 L32 28 H2 Z"/><text x="17" y="23">A</text></svg><span class="sr">Rev A</span><div class="rev__desc"><h3>Scope</h3><p>We map how the work happens today, where the hours and the missed revenue go, and write down what the software must do.</p></div><div class="rev__cell"><small class="rcell-l">You receive</small>Written scope</div><div class="rev__cell"><small class="rcell-l">Sign-off</small>You approve</div></div>
+      <div class="rev"><svg class="rev__tri" viewBox="0 0 34 30" aria-hidden="true"><path d="M17 2 L32 28 H2 Z"/><text x="17" y="23">B</text></svg><span class="sr">Rev B</span><div class="rev__desc"><h3>Draw</h3><p>Architecture, data and screens, drawn up before any code. Nothing moves to build until you approve the drawing.</p></div><div class="rev__cell"><small class="rcell-l">You receive</small>System drawing</div><div class="rev__cell"><small class="rcell-l">Sign-off</small>You approve</div></div>
+      <div class="rev"><svg class="rev__tri" viewBox="0 0 34 30" aria-hidden="true"><path d="M17 2 L32 28 H2 Z"/><text x="17" y="23">C</text></svg><span class="sr">Rev C</span><div class="rev__desc"><h3>Build</h3><p>Built in short increments on infrastructure we run every day. You see working software early, not a big reveal at the end.</p></div><div class="rev__cell"><small class="rcell-l">You receive</small>Working increments</div><div class="rev__cell"><small class="rcell-l">Sign-off</small>You review</div></div>
+      <div class="rev"><svg class="rev__tri" viewBox="0 0 34 30" aria-hidden="true"><path d="M17 2 L32 28 H2 Z"/><text x="17" y="23">D</text></svg><span class="sr">Rev D</span><div class="rev__desc"><h3>Launch</h3><p>Tested against your real workflows, then switched on with you watching and a rollback ready.</p></div><div class="rev__cell"><small class="rcell-l">You receive</small>Live system</div><div class="rev__cell"><small class="rcell-l">Sign-off</small>You approve</div></div>
+      <div class="rev"><svg class="rev__tri" viewBox="0 0 34 30" aria-hidden="true"><path d="M17 2 L32 28 H2 Z"/><text x="17" y="23">E</text></svg><span class="sr">Rev E</span><div class="rev__desc"><h3>Run</h3><p>We host, monitor and improve it. Every automated action is logged and can be reversed.</p></div><div class="rev__cell"><small class="rcell-l">You receive</small>Monthly report</div><div class="rev__cell"><small class="rcell-l">Sign-off</small>Ongoing</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ENGAGEMENTS ================= -->
+<section class="sheet" id="engagements">
+  <span class="crop crop--tl"></span><span class="crop crop--tr"></span>
+  <div class="wrap">
+    <div class="sheet__head">
+      <div>
+        <h2>Priced against the hire you'd make anyway.</h2>
+        <p class="lede">A one-time build plus a flat monthly to run it. A front-desk hire runs $3,000–4,000 a month and still misses calls after five.</p>
+      </div>
+      <div class="sheet__id"><b>E-400</b>Engagements</div>
+    </div>
+
+    <div class="plans">
+      <article class="plan">
+        <h3>Custom build</h3>
+        <p class="plan__tagline">Software scoped to one problem: an agent, a tool, an integration or an app.</p>
+        <div class="plan__price"><div class="dimline"><span>Build · one-time</span></div><strong>Fixed quote</strong></div>
+        <div class="plan__setup plan__setup--text">After a scoping call <span class="draft">Draft · confirm</span></div>
+        <ul>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Written scope and system drawing</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Design sign-off before build</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Build, test and launch</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Optional run &amp; maintain plan</li>
+        </ul>
+        <a class="btn btn--ghost" href="#contact"><span class="roll" data-roll>Describe your project</span></a>
+        <div class="plan__strip"><div><small>Sheet</small><b class="mono">E-401</b></div><div><small>For</small><b>Any business</b></div><div><small>Rev</small><b class="mono">D</b></div></div>
+      </article>
+      <article class="plan plan--field">
+        <h3>AI Front Office</h3>
+        <p class="plan__tagline">Receptionist, follow-up and reviews, staffed around the clock.</p>
+        <div class="plan__price"><div class="dimline"><span>Run · monthly</span></div><strong>$1,200–1,800</strong><span>/mo</span></div>
+        <div class="plan__setup">+ $3,000–4,000 one-time build</div>
+        <ul>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Receptionist, Follow-up &amp; Review Manager</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Business Brain build &amp; onboarding</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>CRM &amp; phone integration</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Human escalation rules</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Monthly report, fully managed</li>
+        </ul>
+        <a class="btn btn--primary" href="https://calendly.com/francisco-r-outboundos/30min" target="_blank" rel="noopener noreferrer"><span class="roll" data-roll>Book a demo</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <div class="plan__strip"><div><small>Sheet</small><b class="mono">E-402</b></div><div><small>For</small><b>Home services</b></div><div><small>Rev</small><b class="mono">D</b></div></div>
+      </article>
+      <article class="plan">
+        <h3>AI Full Workforce</h3>
+        <p class="plan__tagline">An entire office team for the cost of a single hire.</p>
+        <div class="plan__price"><div class="dimline"><span>Run · monthly</span></div><strong>$3,000–4,500</strong><span>/mo</span></div>
+        <div class="plan__setup">+ $6,000–9,000 one-time build</div>
+        <ul>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Everything in Front Office</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Office Manager, Scheduling &amp; Dispatch</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Estimator (with your approval)</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Collections</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Priority support, quarterly reviews</li>
+        </ul>
+        <a class="btn btn--ghost" href="https://calendly.com/francisco-r-outboundos/30min" target="_blank" rel="noopener noreferrer"><span class="roll" data-roll>Book a demo</span></a>
+        <div class="plan__strip"><div><small>Sheet</small><b class="mono">E-403</b></div><div><small>For</small><b>Home services</b></div><div><small>Rev</small><b class="mono">D</b></div></div>
+      </article>
+    </div>
+    <p class="plans-note">Multi-location or 50+ employees: custom quote.</p>
+  </div>
+</section>
+
+<!-- ================= GENERAL NOTES ================= -->
+<section class="sheet notes" id="notes">
+  <div class="wrap">
+    <div class="sheet__head">
+      <div>
+        <h2>General notes. They apply to everything we ship.</h2>
+      </div>
+      <div class="sheet__id"><b>G-500</b>General notes</div>
+    </div>
+    <div class="notes__grid">
+      <ol>
+        <li><div><strong>Every action is on the record.</strong><span>Automated actions are logged and can be reversed. You can always see what happened and why.</span></div></li>
+        <li><div><strong>Facts before actions.</strong><span>AI works from your services, prices, hours and rules, not from generic guesses.</span></div></li>
+        <li><div><strong>People make the judgment calls.</strong><span>Escalation rules are drawn up with you. The system knows its limits.</span></div></li>
+        <li><div><strong>No lock-in to one provider.</strong><span>Every outside service sits behind an adapter, so swapping a vendor never means a rewrite.</span></div></li>
+        <li><div><strong>Your tools stay.</strong><span>We connect to the platforms you already run instead of asking you to replace them.</span></div></li>
+        <li><div><strong>One team, start to finish.</strong><span>The people who draw it build it and run it. No hand-offs between agencies.</span></div></li>
+      </ol>
+      <div>
+        <svg class="stamp" id="stamp" viewBox="0 0 240 240" role="img" aria-label="Stamp: checked, logged, reversible">
+          <defs><path id="ring" d="M120 120 m-88 0 a88 88 0 1 1 176 0 a88 88 0 1 1 -176 0"/></defs>
+          <circle cx="120" cy="120" r="112" fill="none" stroke="currentColor" stroke-width="3"/>
+          <circle cx="120" cy="120" r="70" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <text><textPath href="#ring" startOffset="0">CHECKED · LOGGED · REVERSIBLE · </textPath></text>
+          <path d="M90 122 l20 20 l42 -46" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="square"/>
+        </svg>
+        <p class="stamp-cap">Stamped on every system<br>before it goes live</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="sheet faq" id="faq">
+  <span class="crop crop--tl"></span><span class="crop crop--tr"></span>
+  <div class="wrap faq__grid">
+    <div>
+      <h2>Questions owners ask first.</h2>
+      <p class="lede">Anything else, ask on the call.</p>
+    </div>
+    <div>
+      <details>
+        <summary>What kinds of businesses do you work with?<span class="svc__icon" aria-hidden="true"><svg><use href="#i-plus"/></svg></span></summary>
+        <p>Businesses that run on people and phones rather than software teams. Most of our work today is with HVAC, plumbing and electrical companies; the same approach fits any service business.</p>
+      </details>
+      <details>
+        <summary>Do I have to learn or manage new software?<span class="svc__icon" aria-hidden="true"><svg><use href="#i-plus"/></svg></span></summary>
+        <p>No. We host, monitor and maintain what we build. You get a report on what it did and a person to call when you want something changed.</p>
+      </details>
+      <details>
+        <summary>Will this replace the tools we already use?<span class="svc__icon" aria-hidden="true"><svg><use href="#i-plus"/></svg></span></summary>
+        <p>Usually not. We integrate with what you already run, such as Jobber, Housecall Pro, ServiceTitan, Google Calendar and Stripe, and build around it.</p>
+      </details>
+      <details>
+        <summary>How do you keep AI from making bad decisions?<span class="svc__icon" aria-hidden="true"><svg><use href="#i-plus"/></svg></span></summary>
+        <p>It works from your Business Brain, hands judgment calls to your team under escalation rules you set, and logs every action so any of them can be undone.</p>
+      </details>
+      <details>
+        <summary>What does a custom project cost?<span class="svc__icon" aria-hidden="true"><svg><use href="#i-plus"/></svg></span></summary>
+        <p>AI Workforce plans have published pricing above. Custom builds get a fixed quote once we've scoped the problem together on a call.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONTACT ================= -->
+<section class="sheet field contact" id="contact">
+  <div class="wrap">
+    <div class="sheet__head">
+      <div>
+        <h2>Bring us the problem. We'll draw the system.</h2>
+        <p class="lede">A 30-minute call, no commitment. Tell us what eats your team's week and we'll sketch what software could take it off their plate.</p>
+      </div>
+      <div class="sheet__id"><b>C-700</b>Start a drawing</div>
+    </div>
+    <div class="contact__grid">
+      <div>
+        <ul class="contact__list">
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Walk through how the work happens today</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>See the AI Receptionist handle a live call</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Leave with a first sketch of the system</li>
+        </ul>
+        <a class="btn btn--primary" href="https://calendly.com/francisco-r-outboundos/30min" target="_blank" rel="noopener noreferrer"><span class="roll" data-roll>Book a 30-min call</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <p class="contact__mail">Or email <a href="mailto:francisco.r@outboundos.net">francisco.r@outboundos.net</a></p>
+      </div>
+
+      <div class="form">
+        <div class="form__head"><span>Project note</span><span>Replies by email</span></div>
+        <form class="form__body" id="form" novalidate>
+          <div class="fld"><label for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" required placeholder="e.g. Jane Ortiz"><span class="fld__err" id="e-name"></span></div>
+          <div class="fld"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required placeholder="e.g. jane@company.com"><span class="fld__err" id="e-email"></span></div>
+          <div class="fld"><label for="f-company">Company <span>(optional)</span></label><input id="f-company" name="company" autocomplete="organization" placeholder="e.g. Ortiz Plumbing"></div>
+          <div class="fld"><label for="f-type">Looking for</label>
+            <select id="f-type" name="type"><option>Not sure yet</option><option>AI agents &amp; voice</option><option>Workflow automation</option><option>Internal tool</option><option>Website or web app</option><option>Integrations</option><option>AI Workforce (home services)</option></select></div>
+          <div class="fld fld--full"><label for="f-msg">What should the software do?</label><textarea id="f-msg" name="message" required placeholder="e.g. We lose calls after 5pm and our office manager re-types every job into QuickBooks…"></textarea><span class="fld__err" id="e-msg"></span></div>
+          <div class="form__alert" id="formAlert" role="alert">We couldn't send your note. Check your connection and try again, or email francisco.r@outboundos.net.</div>
+          <div class="form__foot"><p>We only use this to reply to you.</p><button class="btn btn--primary" type="submit" id="submitBtn"><span class="spin" aria-hidden="true"></span><span class="lbl">Send project note</span></button></div>
+        </form>
+        <div class="form__done" id="formDone" role="status" tabindex="-1">
+          <svg aria-hidden="true"><use href="#i-check"/></svg>
+          <h3>Note received.</h3>
+          <p>We'll reply to <strong id="doneEmail">you</strong> by email. If it's urgent, book a call and we'll talk this week.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__block">
+      <div class="foot__brand">
+        <a class="brand" href="#top"><svg aria-hidden="true"><use href="#i-mark"/></svg>OutboundOS</a>
+        <p>Custom software, AI systems and automation for service businesses. Designed, built and run in-house.</p>
+      </div>
+      <div><small>Sheet index</small>
+        <ul><li><a href="#services">S-100 Services</a></li><li><a href="#workforce">P-200 AI Workforce</a></li><li><a href="#process">R-300 Process</a></li><li><a href="#engagements">E-400 Pricing</a></li></ul></div>
+      <div><small class="foot__spacer">&nbsp;</small>
+        <ul><li><a href="#notes">G-500 General notes</a></li><li><a href="#faq">Q-600 FAQ</a></li><li><a href="#contact">C-700 Contact</a></li></ul></div>
+      <div><small>Contact</small>
+        <ul><li><a href="mailto:francisco.r@outboundos.net">Email</a></li><li><a href="https://calendly.com/francisco-r-outboundos/30min" target="_blank" rel="noopener noreferrer">Book a call</a></li></ul></div>
+      <div class="foot__meta"><div><small>Drawn by</small><b>F. Roncalli</b></div><div><small>Rev</small><b>D · 2026</b></div></div>
+    </div>
+    <div class="foot__legal"><span>© 2026 OutboundOS</span><span>Scale: not to scale</span></div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/motion@12.43.0/dist/motion.js"></script>
+<script>
+(function () {
+  var root = document.documentElement;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var M = window.Motion;
+  if (!M) { root.classList.remove("js"); }
+  var ease = [0.16, 1, 0.3, 1];
+
+  /* ---------- theme: Blueline / Blueprint ---------- */
+  var modeBtns = document.querySelectorAll("[data-set-theme]");
+  function syncMode() {
+    var t = root.getAttribute("data-theme");
+    modeBtns.forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.setTheme === t)); });
+  }
+  syncMode();
+  modeBtns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      var next = b.dataset.setTheme;
+      if (next === root.getAttribute("data-theme")) return;
+      var apply = function () { root.setAttribute("data-theme", next); syncMode(); };
+      try { localStorage.setItem("oos-theme", next); } catch (e) {}
+      if (document.startViewTransition && !reduce) document.startViewTransition(apply); else apply();
+    });
+  });
+
+  /* ---------- rolling button labels ---------- */
+  document.querySelectorAll("[data-roll]").forEach(function (el) {
+    var text = el.textContent;
+    el.setAttribute("aria-label", text);
+    el.textContent = "";
+    Array.from(text).forEach(function (c, i) {
+      var s = document.createElement("span");
+      s.className = "ch"; s.style.setProperty("--i", i); s.textContent = c; s.setAttribute("aria-hidden", "true");
+      el.appendChild(s);
+    });
+  });
+
+  /* ---------- mobile drawer ---------- */
+  var menuBtn = document.querySelector(".menu-btn"), drawer = document.getElementById("drawer");
+  function setDrawer(open) {
+    drawer.classList.toggle("on", open);
+    menuBtn.setAttribute("aria-expanded", String(open));
+    document.body.style.overflow = open ? "hidden" : "";
+  }
+  menuBtn.addEventListener("click", function () { setDrawer(!drawer.classList.contains("on")); });
+  drawer.querySelectorAll("a").forEach(function (a) { a.addEventListener("click", function () { setDrawer(false); }); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") setDrawer(false); });
+
+  /* ---------- services schedule ---------- */
+  document.querySelectorAll(".svc__row").forEach(function (btn) {
+    var item = btn.parentElement, panel = item.querySelector(".svc__panel");
+    btn.addEventListener("click", function () {
+      var open = btn.getAttribute("aria-expanded") !== "true";
+      btn.setAttribute("aria-expanded", String(open));
+      item.classList.toggle("is-open", open);
+      var h = panel.firstElementChild.offsetHeight;
+      if (M && !reduce) {
+        M.animate(panel, { height: open ? [panel.offsetHeight, h] : [panel.offsetHeight, 0] }, { duration: 0.55, ease: ease })
+          .then(function () { if (open) panel.style.height = "auto"; });
+        M.animate(panel.firstElementChild, { opacity: open ? [0, 1] : [1, 0], y: open ? [-8, 0] : [0, -4] }, { duration: 0.4, ease: ease, delay: open ? 0.08 : 0 });
+      } else {
+        panel.style.height = open ? "auto" : "0px";
+      }
+    });
+  });
+
+  /* ---------- form states ---------- */
+  var form = document.getElementById("form");
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var ok = true;
+    function check(id, errId, msg, test) {
+      var el = document.getElementById(id), err = document.getElementById(errId), bad = !test(el.value.trim());
+      el.closest(".fld").classList.toggle("has-error", bad);
+      el.setAttribute("aria-invalid", String(bad));
+      if (bad) el.setAttribute("aria-describedby", errId); else el.removeAttribute("aria-describedby");
+      err.textContent = bad ? msg : "";
+      if (bad && ok) { el.focus(); ok = false; }
+    }
+    check("f-name", "e-name", "Enter your name so we know who to reply to.", function (v) { return v.length > 0; });
+    check("f-email", "e-email", "Enter an email like jane@company.com.", function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); });
+    check("f-msg", "e-msg", "Tell us in a sentence or two what the software should do.", function (v) { return v.length > 0; });
+    if (!ok) return;
+    var btn = document.getElementById("submitBtn"), alert = document.getElementById("formAlert");
+    alert.classList.remove("on");
+    btn.disabled = true; btn.classList.add("is-sending"); btn.querySelector(".lbl").textContent = "Sending…";
+    // Mockup only: the build posts to /api/contact (Resend). Emails ending in @fail.test preview the error state.
+    var email = document.getElementById("f-email").value.trim();
+    setTimeout(function () {
+      btn.disabled = false; btn.classList.remove("is-sending"); btn.querySelector(".lbl").textContent = "Send project note";
+      if (/@fail\.test$/i.test(email)) { alert.classList.add("on"); return; }
+      document.getElementById("doneEmail").textContent = email;
+      form.style.display = "none";
+      var done = document.getElementById("formDone");
+      done.classList.add("on"); done.focus();
+      if (M && !reduce) M.animate(done, { opacity: [0, 1], y: [12, 0] }, { duration: 0.6, ease: ease });
+    }, 1100);
+  });
+
+  /* ---------- hero: cursor coordinates + crosshair ---------- */
+  var svg = document.getElementById("diagram"), wrap = document.getElementById("diagramWrap");
+  var xy = document.getElementById("tbXY"), xh = wrap.querySelector(".xhair");
+  if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    wrap.addEventListener("pointermove", function (e) {
+      var r = wrap.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      xh.classList.add("on");
+      xh.querySelector(".h").style.transform = "translateY(" + y + "px)";
+      xh.querySelector(".v").style.transform = "translateX(" + x + "px)";
+      var p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+      var m = svg.getScreenCTM(); if (!m) return;
+      var s = p.matrixTransform(m.inverse());
+      xy.textContent = "X " + s.x.toFixed(1).padStart(5, "0") + "  Y " + s.y.toFixed(1).padStart(5, "0");
+    });
+    wrap.addEventListener("pointerleave", function () { xh.classList.remove("on"); xy.textContent = "X —  Y —"; });
+  }
+
+  var statusText = document.getElementById("tbStatusText");
+  var consoleLines = document.querySelectorAll(".console__line");
+
+  if (!M || reduce) {
+    statusText.textContent = "Booked · confirmation texted · logged";
+    return;
+  }
+  var animate = M.animate, scroll = M.scroll, inView = M.inView, stagger = M.stagger;
+
+  /* ---------- scroll: dimension-line progress in the nav ---------- */
+  scroll(animate(".progress__bar", { scaleX: [0, 1] }, { ease: "linear" }));
+  var tick = document.querySelector(".progress__tick");
+  scroll(function (p) { tick.style.transform = "translateX(" + (p * (window.innerWidth - 1)) + "px)"; });
+
+  /* ---------- hero: headline mask reveal ---------- */
+  animate(".hero h1 .ln > span", { y: ["105%", "0%"] }, { duration: 1.1, ease: ease, delay: stagger(0.09) });
+  animate(".hero__sub, .hero__actions, .hero__meta", { opacity: [0, 1], y: [16, 0] }, { duration: 0.9, ease: ease, delay: stagger(0.08, { startDelay: 0.35 }) });
+
+  /* ---------- hero: the drawing draws itself, then runs ---------- */
+  var draws = svg.querySelectorAll(".node > rect.draw");
+  var edges = svg.querySelectorAll(".edge.draw");
+  // Motion writes stroke-dashoffset as an SVG attribute, which the pre-draw CSS rule outranks, so tween it as inline style.
+  function drawIn(list, duration, startDelay, step) {
+    list.forEach(function (el, i) {
+      animate(1, 0, { duration: duration, ease: [0.65, 0, 0.35, 1], delay: startDelay + i * step, onUpdate: function (v) { el.style.strokeDashoffset = v; } });
+    });
+  }
+  drawIn(draws, 0.9, 0.2, 0.07);
+  animate(svg.querySelectorAll(".node .fade"), { opacity: [0, 1] }, { duration: 0.5, delay: stagger(0.07, { startDelay: 0.7 }) });
+  drawIn(edges, 0.6, 1.0, 0.08);
+  animate(svg.querySelectorAll(":scope > .fade"), { opacity: [0, 1] }, { duration: 0.6, delay: stagger(0.1, { startDelay: 1.6 }) });
+
+  var packet = document.getElementById("packet");
+  var route = [
+    ["e-ab", "n-b", "Voice agent answering the call"],
+    ["e-bc", "n-c", "Request routed through the API gateway"],
+    ["e-cd", "n-d", "Receptionist worker started"],
+    ["e-de", "n-e", "Checking zone, pricebook and hours"],
+    ["e-df", "n-f", "Booked Tue 08:00 · truck 2"],
+    ["e-fh", "n-h", "Action logged · reversible"],
+    ["e-fg", "n-g", "Confirmation text sent"],
+    ["e-ga", "n-a", "Customer confirmed"]
+  ];
+  function travel(pathEl, dur) {
+    var len = pathEl.getTotalLength();
+    return new Promise(function (res) {
+      animate(0, 1, { duration: dur, ease: [0.45, 0, 0.55, 1], onUpdate: function (v) {
+        var pt = pathEl.getPointAtLength(v * len);
+        packet.setAttribute("cx", pt.x); packet.setAttribute("cy", pt.y);
+      }, onComplete: res });
+    });
+  }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  var heroVisible = true;
+  inView("#diagram", function () { heroVisible = true; return function () { heroVisible = false; }; }, { amount: 0.1 });
+  async function run() {
+    await wait(2600);
+    while (true) {
+      if (!heroVisible || document.hidden) { await wait(500); continue; }
+      document.getElementById("n-a").classList.add("is-hot");
+      statusText.textContent = "Incoming call";
+      packet.setAttribute("opacity", "1");
+      await wait(500);
+      document.getElementById("n-a").classList.remove("is-hot");
+      for (var i = 0; i < route.length; i++) {
+        var step = route[i];
+        if (step[0] === "e-fg") { var f = document.getElementById("e-fg").getPointAtLength(0); packet.setAttribute("cx", f.x); packet.setAttribute("cy", f.y); }
+        await travel(document.getElementById(step[0]), step[0] === "e-df" || step[0] === "e-ga" ? 1.0 : 0.7);
+        var node = document.getElementById(step[1]);
+        node.classList.add("is-hot");
+        statusText.textContent = step[2];
+        await wait(step[1] === "n-e" ? 1100 : 520);
+        node.classList.remove("is-hot");
+        if (step[0] === "e-de") { var s = document.getElementById("e-df").getPointAtLength(0); packet.setAttribute("cx", s.x); packet.setAttribute("cy", s.y); }
+        if (step[0] === "e-fh") { var b = document.getElementById("e-fg").getPointAtLength(0); packet.setAttribute("cx", b.x); packet.setAttribute("cy", b.y); }
+      }
+      packet.setAttribute("opacity", "0");
+      statusText.textContent = "Idle · waiting for the next call";
+      await wait(2400);
+    }
+  }
+  run();
+
+  /* ---------- parts list ticker ---------- */
+  var track = document.getElementById("partsTrack");
+  track.appendChild(track.firstElementChild.cloneNode(true)).setAttribute("aria-hidden", "true");
+  var ticker = animate(track, { x: ["0%", "-50%"] }, { duration: 38, ease: "linear", repeat: Infinity });
+  track.addEventListener("pointerenter", function () { ticker.speed = 0.2; });
+  track.addEventListener("pointerleave", function () { ticker.speed = 1; });
+
+  /* ---------- section heads: crop marks + headline rise ---------- */
+  document.querySelectorAll(".sheet").forEach(function (sec) {
+    var head = sec.querySelector(".sheet__head");
+    if (!head) return;
+    inView(head, function () {
+      animate(head.querySelectorAll("h2, .lede, .sheet__id"), { opacity: [0, 1], y: [24, 0] }, { duration: 0.9, ease: ease, delay: stagger(0.08) });
+      var crops = sec.querySelectorAll(".crop");
+      if (crops.length) animate(crops, { opacity: [0, 1], scale: [1.8, 1] }, { duration: 0.7, ease: ease, delay: stagger(0.06) });
+    }, { amount: 0.4 });
+  });
+
+  /* ---------- schedule rows: drafted in one by one ---------- */
+  inView("#schedule", function () {
+    animate("#schedule .svc", { opacity: [0, 1], x: [-12, 0] }, { duration: 0.6, ease: ease, delay: stagger(0.06) });
+  }, { amount: 0.2 });
+
+  /* ---------- flagship trace: streams line by line ---------- */
+  function stream() {
+    animate(consoleLines, { opacity: [0, 1], y: [4, 0] }, { duration: 0.25, delay: stagger(0.22) });
+  }
+  inView("#console", function () { stream(); }, { amount: 0.4 });
+  document.getElementById("replay").addEventListener("click", function () {
+    animate(consoleLines, { opacity: 0 }, { duration: 0.15 }).then(stream);
+  });
+  inView("#workforce .crew", function (el) {
+    animate(el.querySelectorAll(".crew__item, .crew__group"), { opacity: [0, 1], y: [10, 0] }, { duration: 0.6, ease: ease, delay: stagger(0.06) });
+  }, { amount: 0.25 });
+
+  /* ---------- process: the revision rail is scroll-linked ---------- */
+  var revs = document.getElementById("revs");
+  scroll(animate(".revs__fill", { scaleY: [0, 1] }, { ease: "linear" }), { target: revs, offset: ["start 65%", "end 65%"] });
+  revs.querySelectorAll(".rev").forEach(function (rev) {
+    inView(rev, function () { rev.classList.add("is-passed"); return function (entry) { if (entry.boundingClientRect.top > 0) rev.classList.remove("is-passed"); }; }, { margin: "0px 0px -35% 0px" });
+  });
+
+  /* ---------- engagements: plans set down in sequence ---------- */
+  inView(".plans", function (el) {
+    animate(el.querySelectorAll(".plan"), { opacity: [0, 1], y: [28, 0] }, { duration: 0.8, ease: ease, delay: stagger(0.1) });
+  }, { amount: 0.25 });
+
+  /* ---------- notes: the stamp lands once ---------- */
+  inView("#stamp", function (el) {
+    animate(el, { opacity: [0, 1], scale: [1.35, 1], rotate: [-18, -8] }, { type: "spring", stiffness: 420, damping: 20 });
+  }, { amount: 0.6 });
+  animate("#stamp", { opacity: 0 }, { duration: 0 });
+})();
+</script>
+</body>
+</html>
